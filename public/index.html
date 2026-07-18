@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Trò chuyện giọng nói với Xiaozhi AI ngay trên trình duyệt.">
+  <title>Xiaozhi AI Voice Chat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Xiaozhi AI">
+        <span class="brand-mark">小</span>
+        <span>
+          <strong>Xiaozhi AI</strong>
+          <small>Voice Web Client</small>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <button id="themeButton" class="icon-button" type="button" aria-label="Đổi giao diện" title="Đổi giao diện">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Zm0 15a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1Zm9-6a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1ZM6 12a1 1 0 0 1-1 1H4a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1Zm11.657-5.657a1 1 0 0 1 0 1.414l-.707.707a1 1 0 0 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0ZM8.464 15.536a1 1 0 0 1 0 1.414l-.707.707a1 1 0 0 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0Zm9.193 2.121a1 1 0 0 1-1.414 0l-.707-.707a1 1 0 0 1 1.414-1.414l.707.707a1 1 0 0 1 0 1.414ZM8.464 8.464a1 1 0 0 1-1.414 0l-.707-.707a1 1 0 1 1 1.414-1.414l.707.707a1 1 0 0 1 0 1.414ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/></svg>
+        </button>
+        <button id="clearButton" class="icon-button" type="button" aria-label="Xóa lịch sử" title="Xóa lịch sử">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3a1 1 0 0 0-.894.553L7.382 5H4a1 1 0 1 0 0 2h1l.8 12.01A2 2 0 0 0 7.795 21h8.41a2 2 0 0 0 1.995-1.99L19 7h1a1 1 0 1 0 0-2h-3.382l-.724-1.447A1 1 0 0 0 15 3H9Zm1.618 2h2.764l.5 1h-3.764l.5-1ZM8.005 7h7.99l-.8 12h-6.39l-.8-12Z"/></svg>
+        </button>
+        <button id="logoutButton" class="icon-button hidden" type="button" aria-label="Đăng xuất" title="Đăng xuất">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a1 1 0 1 0 0-2H5V5h7a1 1 0 1 0 0-2H5Zm12.293 4.293a1 1 0 0 0 0 1.414L19.586 11H10a1 1 0 1 0 0 2h9.586l-2.293 2.293a1 1 0 1 0 1.414 1.414l4-4a1 1 0 0 0 0-1.414l-4-4a1 1 0 0 0-1.414 0Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-card" aria-labelledby="assistantName">
+      <div id="avatar" class="avatar" data-state="idle" aria-hidden="true">
+        <span id="avatarEmoji">🤖</span>
+        <i class="orbit orbit-one"></i>
+        <i class="orbit orbit-two"></i>
+      </div>
+      <div class="hero-copy">
+        <div class="status-row">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Chưa kết nối</span>
+        </div>
+        <h1 id="assistantName">Xiaozhi đang ở đây</h1>
+        <p id="heroHint">Bật micro, nói xong rồi bấm lần nữa. Con bot này nghe bằng tai chứ chưa đọc suy nghĩ đâu nhé.</p>
+      </div>
+    </section>
+
+    <section class="chat-card" aria-label="Lịch sử trò chuyện">
+      <div id="messageList" class="message-list" aria-live="polite" aria-relevant="additions text"></div>
+      <button id="scrollButton" class="scroll-button hidden" type="button">Tin nhắn mới ↓</button>
+    </section>
+
+    <section class="composer" aria-label="Điều khiển hội thoại">
+      <div class="composer-note">
+        <strong>Voice-first</strong>
+        <span>API WebSocket chuẩn của Xiaozhi nhận âm thanh Opus; transcript sẽ hiện thành bong bóng chat.</span>
+      </div>
+
+      <div class="controls">
+        <button id="abortButton" class="secondary-button" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+          Dừng trả lời
+        </button>
+
+        <button id="micButton" class="mic-button" type="button" disabled aria-pressed="false">
+          <span class="mic-ripple"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7.002 7.002 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7.002 7.002 0 0 0 19 11Z"/></svg>
+          <span id="micLabel">Bấm để nói</span>
+        </button>
+
+        <button id="muteButton" class="secondary-button" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9H5Zm12.293.293a1 1 0 0 1 1.414 0A3.81 3.81 0 0 1 20 12a3.81 3.81 0 0 1-1.293 2.707 1 1 0 1 1-1.414-1.414A1.81 1.81 0 0 0 18 12a1.81 1.81 0 0 0-.707-1.293 1 1 0 0 1 0-1.414Z"/></svg>
+          Âm thanh
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastRegion" class="toast-region" aria-live="assertive"></div>
+
+  <div id="loginOverlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <form id="loginForm" class="login-card">
+      <span class="brand-mark large">小</span>
+      <p class="eyebrow">CỔNG RIÊNG TƯ</p>
+      <h2 id="loginTitle">Nhập khóa truy cập</h2>
+      <p>Khóa này bảo vệ token Xiaozhi khỏi đội quân “dùng ké nhưng không trả tiền điện”.</p>
+      <label for="accessKey">Khóa website</label>
+      <input id="accessKey" name="accessKey" type="password" autocomplete="current-password" required maxlength="256" placeholder="Nhập WEB_ACCESS_KEY">
+      <p id="loginError" class="form-error" role="alert"></p>
+      <button class="login-button" type="submit">Mở cuộc trò chuyện</button>
+    </form>
+  </div>
+
+  <noscript>Trang này cần JavaScript để kết nối Xiaozhi AI.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>

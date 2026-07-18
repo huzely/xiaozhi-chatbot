@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: xiaozhi-bridge
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ORIGIN
+        sync: false
+      - key: XIAOZHI_PROTOCOL_VERSION
+        value: "1"
+      - key: XIAOZHI_WS_URL
+        sync: false
+      - key: XIAOZHI_TOKEN
+        sync: false
+      - key: XIAOZHI_DEVICE_ID
+        sync: false
+      - key: XIAOZHI_CLIENT_ID
+        sync: false
+      - key: MOCK_XIAOZHI
+        value: "false"

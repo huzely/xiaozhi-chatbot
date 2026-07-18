@@ -1,0 +1,19 @@
+{
+  "name": "xiaozhi-directadmin-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voice-first Xiaozhi AI web client and secure WebSocket bridge for DirectAdmin hosting.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check public/pcm-worklet.js && node --check public/sw.js",
+    "test": "npm run check"
+  },
+  "dependencies": {
+    "opusscript": "0.1.1",
+    "ws": "8.21.0"
+  }
+}
